@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NYC CourtWatch — Know Your Judges</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a1a1a;
+            --accent: #dc2626;
+            --bg: #ffffff;
+            --text: #171717;
+            --text-secondary: #525252;
+            --border: #e5e5e5;
+            --card-bg: #fafafa;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 1.5rem 2rem;
+            border-bottom: 3px solid var(--accent);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .badge {
+            background: var(--accent);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .notice {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 1.5rem;
+            margin: 2rem auto;
+            max-width: 1200px;
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+
+        .notice strong {
+            color: #92400e;
+        }
+
+        .hero {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 0 2rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            line-height: 1.1;
+        }
+
+        .hero h1 em {
+            color: var(--accent);
+            font-style: normal;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 3rem auto;
+            max-width: 1200px;
+            padding: 0 2rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 2rem;
+            border-radius: 8px;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+
+        .search-section {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 0 2rem;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            font-size: 1.125rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .sort-btn {
+            padding: 0.75rem 1.5rem;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .sort-btn:hover {
+            border-color: var(--accent);
+            background: #fef2f2;
+        }
+
+        .sort-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .judges-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .judge-card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .judge-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-color: var(--accent);
+        }
+
+        .judge-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .judge-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .judge-county {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .total-badge {
+            background: var(--primary);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+
+        .judge-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            display: block;
+        }
+
+        .stat-value.fta {
+            color: #ea580c;
+        }
+
+        .stat-value.rearrest {
+            color: #dc2626;
+        }
+
+        .stat-value.firearm {
+            color: #991b1b;
+        }
+
+        .stat-desc {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            display: block;
+            margin-top: 0.25rem;
+        }
+
+        .footer {
+            max-width: 1200px;
+            margin: 4rem auto;
+            padding: 2rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .judge-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                ⚖️ NYC CourtWatch
+            </div>
+            <span class="badge">2020-2025 Data</span>
+        </div>
+    </header>
+
+    <div class="notice">
+        <strong>⚠️ DATA NOTICE:</strong> Every case on this site represents a <strong>pretrial release followed by a negative outcome</strong> — a defendant who was released before trial (via ROR or posted bail) and then either <strong>failed to appear in court</strong> (bench warrant issued), <strong>was arrested for a new crime</strong>, or <strong>was arrested with a firearm</strong>. These numbers do not reflect a judge's total caseload or overall record. A judge with more releases may naturally appear more often in this data. <strong>All data is sourced from public records from New York State's criminal court data covering 2020-2025.</strong> NYC CourtWatch presents factual public data only and does not allege misconduct by any individual. Our mission is transparency — not punishment.
+    </div>
+
+    <section class="hero">
+        <h1>Know your judges. <em>Hold them accountable.</em></h1>
+        <p>Search real court records to see which NYC judges presided over cases where defendants failed to appear, were rearrested, or were arrested with firearms after pretrial release. All data sourced from public records.</p>
+    </section>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number" id="total-fta">—</div>
+            <div class="stat-label">Failed to Appear</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="total-rearrest">—</div>
+            <div class="stat-label">Rearrested While Free</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="total-firearm">—</div>
+            <div class="stat-label">Firearm Arrests</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="total-cases">—</div>
+            <div class="stat-label">Total Release Failures</div>
+        </div>
+    </section>
+
+    <section class="search-section">
+        <div class="search-box">
+            <input 
+                type="text" 
+                class="search-input" 
+                id="search" 
+                placeholder="🔍 Search by judge name..."
+            >
+        </div>
+
+        <div class="controls">
+            <button class="sort-btn active" data-sort="total">Most Cases</button>
+            <button class="sort-btn" data-sort="rearrest">Rearrests</button>
+            <button class="sort-btn" data-sort="fta">FTA</button>
+            <button class="sort-btn" data-sort="firearm">Firearm</button>
+            <button class="sort-btn" data-sort="name">A–Z</button>
+        </div>
+
+        <div class="judges-grid" id="judges-list"></div>
+    </section>
+
+    <footer class="footer">
+        <p><strong>NYC CourtWatch</strong> — A public accountability database tracking judicial records in New York City. Built on public records.</p>
+        <p style="margin-top: 1rem;">All data is sourced from public court records. Not all cases may appear — some records may be sealed, expunged, or unavailable through public portals. This site displays factual public record data only and does not constitute legal advice or imply misconduct by any individual.</p>
+    </footer>
+
+    <script>
+        // Load the data
+        const courtData = JSON.parse(`{"judges": [{"judge": "Gershuny, Jeffrey A.", "total": 10504, "fta": 610, "rearrest": 1587, "firearm": 61, "county": "Queens"}, {"judge": "Robinson, Devin R.", "total": 8757, "fta": 513, "rearrest": 1201, "firearm": 42, "county": "Kings"}, {"judge": "Haniff, Simiyon S.", "total": 8007, "fta": 590, "rearrest": 1333, "firearm": 47, "county": "Kings"}, {"judge": "Battisti, Anthony M.", "total": 7810, "fta": 545, "rearrest": 1242, "firearm": 31, "county": "Queens"}, {"judge": "Hayes Torres, Patrick", "total": 6789, "fta": 495, "rearrest": 1041, "firearm": 29, "county": "Kings"}, {"judge": "Wilson, Linda", "total": 6325, "fta": 461, "rearrest": 1022, "firearm": 29, "county": "Kings"}, {"judge": "Lentz, Marty", "total": 5988, "fta": 344, "rearrest": 773, "firearm": 18, "county": "Queens"}, {"judge": "McPadden, John N.", "total": 5926, "fta": 444, "rearrest": 850, "firearm": 23, "county": "Richmond"}, {"judge": "Mimes, Sherveal R.", "total": 5714, "fta": 434, "rearrest": 1011, "firearm": 35, "county": "Kings"}, {"judge": "Auguste, Germaine", "total": 5525, "fta": 381, "rearrest": 796, "firearm": 26, "county": "Kings"}, {"judge": "Glick, Joshua", "total": 5519, "fta": 361, "rearrest": 904, "firearm": 22, "county": "Kings"}, {"judge": "Gonzalez, Maria T.", "total": 5336, "fta": 378, "rearrest": 676, "firearm": 13, "county": "Queens"}, {"judge": "Gaffey, Michael J.", "total": 4939, "fta": 578, "rearrest": 1030, "firearm": 30, "county": "Queens"}, {"judge": "Tubridy, Jennifer A.", "total": 4915, "fta": 426, "rearrest": 820, "firearm": 24, "county": "Kings"}, {"judge": "Licitra, Wanda L.", "total": 4852, "fta": 386, "rearrest": 786, "firearm": 18, "county": "Bronx"}, {"judge": "Freire, Diego A.", "total": 4819, "fta": 278, "rearrest": 717, "firearm": 17, "county": "Queens"}, {"judge": "Dunn, Scott", "total": 4730, "fta": 187, "rearrest": 683, "firearm": 25, "county": "Queens"}, {"judge": "Rao, Archana", "total": 4716, "fta": 321, "rearrest": 900, "firearm": 42, "county": "Kings"}, {"judge": "Ryan, Michael E.", "total": 4474, "fta": 539, "rearrest": 794, "firearm": 18, "county": "New York"}, {"judge": "Weiner, Jay L.", "total": 4388, "fta": 589, "rearrest": 936, "firearm": 28, "county": "New York"}, {"judge": "Santacroce, Quynda L.", "total": 4357, "fta": 270, "rearrest": 780, "firearm": 41, "county": "Kings"}, {"judge": "Park, Jung A.", "total": 4355, "fta": 325, "rearrest": 745, "firearm": 23, "county": "Kings"}, {"judge": "Walsh, Jean T.", "total": 4319, "fta": 189, "rearrest": 727, "firearm": 42, "county": "Kings"}, {"judge": "Holderness, Carolina", "total": 4306, "fta": 353, "rearrest": 705, "firearm": 21, "county": "Kings"}, {"judge": "Steed, Seth", "total": 4290, "fta": 331, "rearrest": 717, "firearm": 24, "county": "Bronx"}, {"judge": "O'Neale, Inga M.", "total": 4234, "fta": 249, "rearrest": 619, "firearm": 24, "county": "Kings"}, {"judge": "Morales, Valentina M.", "total": 4200, "fta": 473, "rearrest": 748, "firearm": 14, "county": "New York"}, {"judge": "Goldsmith, Pamela A.", "total": 4079, "fta": 529, "rearrest": 773, "firearm": 15, "county": "New York"}, {"judge": "Cheng, Leigh K.", "total": 4014, "fta": 312, "rearrest": 750, "firearm": 37, "county": "Kings"}, {"judge": "Wang, Zhuo", "total": 3984, "fta": 500, "rearrest": 674, "firearm": 15, "county": "New York"}, {"judge": "Novillo, Edwin I.", "total": 3949, "fta": 177, "rearrest": 588, "firearm": 17, "county": "Kings"}, {"judge": "Fong-Frederick, Dale", "total": 3890, "fta": 279, "rearrest": 621, "firearm": 20, "county": "Kings"}, {"judge": "Iannece, Jerry M.", "total": 3885, "fta": 165, "rearrest": 613, "firearm": 28, "county": "Queens"}, {"judge": "Rosenthal, Robert", "total": 3702, "fta": 486, "rearrest": 784, "firearm": 22, "county": "New York"}, {"judge": "Whitehair, Christopher E.", "total": 3674, "fta": 303, "rearrest": 725, "firearm": 27, "county": "Kings"}, {"judge": "Tatham, Beverly S.", "total": 3632, "fta": 424, "rearrest": 618, "firearm": 9, "county": "New York"}, {"judge": "Ambekar, Deepa", "total": 3624, "fta": 211, "rearrest": 700, "firearm": 43, "county": "Kings"}, {"judge": "Earle-Gargan, Jessica", "total": 3583, "fta": 233, "rearrest": 600, "firearm": 15, "county": "Kings"}, {"judge": "Lewis, Melissa T.", "total": 3504, "fta": 484, "rearrest": 616, "firearm": 15, "county": "New York"}, {"judge": "Koshy, Biju J.", "total": 3439, "fta": 309, "rearrest": 504, "firearm": 11, "county": "Richmond"}, {"judge": "McDonnell, Janet M.", "total": 3421, "fta": 366, "rearrest": 546, "firearm": 6, "county": "New York"}, {"judge": "Grieco, Matthew V.", "total": 3402, "fta": 360, "rearrest": 681, "firearm": 9, "county": "Bronx"}, {"judge": "Robles, Christopher J.", "total": 3401, "fta": 204, "rearrest": 598, "firearm": 22, "county": "Kings"}, {"judge": "Zimmerman, Jeffrey M.", "total": 3344, "fta": 262, "rearrest": 668, "firearm": 30, "county": "Bronx"}, {"judge": "McDonnell, Paul", "total": 3341, "fta": 480, "rearrest": 743, "firearm": 27, "county": "New York"}, {"judge": "Hartman, Danielle", "total": 3326, "fta": 119, "rearrest": 519, "firearm": 26, "county": "Queens"}, {"judge": "Moses, Herbert J.", "total": 3312, "fta": 433, "rearrest": 778, "firearm": 39, "county": "New York"}, {"judge": "Johnson, Denise N.", "total": 3294, "fta": 139, "rearrest": 454, "firearm": 16, "county": "Queens"}, {"judge": "Pauley, Rachel S.", "total": 3280, "fta": 403, "rearrest": 589, "firearm": 10, "county": "New York"}, {"judge": "Ward, Kerry J.", "total": 3263, "fta": 190, "rearrest": 585, "firearm": 27, "county": "Kings"}, {"judge": "Holaman, Monique J.", "total": 3249, "fta": 287, "rearrest": 589, "firearm": 15, "county": "Kings"}, {"judge": "Pappachan, Srividya", "total": 3174, "fta": 294, "rearrest": 516, "firearm": 18, "county": "Bronx"}, {"judge": "Svetkey, Jonathan", "total": 3160, "fta": 435, "rearrest": 600, "firearm": 19, "county": "New York"}, {"judge": "Lozano, Julieta V.", "total": 3126, "fta": 243, "rearrest": 400, "firearm": 4, "county": "Queens"}, {"judge": "Bejarano, Mary L.", "total": 3112, "fta": 124, "rearrest": 519, "firearm": 19, "county": "Queens"}, {"judge": "Daniels, Edward F.", "total": 3019, "fta": 215, "rearrest": 378, "firearm": 7, "county": "Queens"}, {"judge": "Quart, Daniel", "total": 3015, "fta": 296, "rearrest": 583, "firearm": 16, "county": "Bronx"}, {"judge": "Negron, Wanda Y.", "total": 3006, "fta": 276, "rearrest": 628, "firearm": 22, "county": "Bronx"}, {"judge": "Neckles, Derefim B.", "total": 2988, "fta": 113, "rearrest": 518, "firearm": 27, "county": "Kings"}, {"judge": "Chin, Christopher", "total": 2968, "fta": 327, "rearrest": 602, "firearm": 11, "county": "Bronx"}, {"judge": "Pacheco, Carmen A.", "total": 2864, "fta": 306, "rearrest": 567, "firearm": 27, "county": "Bronx"}, {"judge": "Brown, Marva Claudette", "total": 2863, "fta": 309, "rearrest": 487, "firearm": 6, "county": "New York"}, {"judge": "Guarino, Eugene M.", "total": 2799, "fta": 135, "rearrest": 525, "firearm": 17, "county": "Queens"}, {"judge": "Bowen, Eugene D.", "total": 2772, "fta": 266, "rearrest": 526, "firearm": 24, "county": "Bronx"}, {"judge": "Hartofilis, Michael John", "total": 2770, "fta": 280, "rearrest": 565, "firearm": 10, "county": "Bronx"}, {"judge": "Schumacher, Eric", "total": 2764, "fta": 409, "rearrest": 553, "firearm": 14, "county": "New York"}, {"judge": "Gray, Erik L.", "total": 2750, "fta": 230, "rearrest": 561, "firearm": 15, "county": "Bronx"}, {"judge": "Davila, Michele", "total": 2718, "fta": 300, "rearrest": 487, "firearm": 7, "county": "Bronx"}, {"judge": "Diaz, Nestor H.", "total": 2648, "fta": 425, "rearrest": 581, "firearm": 12, "county": "New York"}, {"judge": "Syed, Soma S.", "total": 2550, "fta": 324, "rearrest": 444, "firearm": 6, "county": "New York"}, {"judge": "Rajeswari, Raja", "total": 2531, "fta": 198, "rearrest": 353, "firearm": 10, "county": "Richmond"}, {"judge": "Gonzalez-Taylor, Yadhira", "total": 2526, "fta": 260, "rearrest": 456, "firearm": 11, "county": "Bronx"}, {"judge": "Pinto, Michael J.", "total": 2426, "fta": 226, "rearrest": 451, "firearm": 13, "county": "Kings"}, {"judge": "Martin, Margaret W.", "total": 2422, "fta": 201, "rearrest": 424, "firearm": 14, "county": "Bronx"}, {"judge": "Bondy, Matthew A.", "total": 2419, "fta": 241, "rearrest": 434, "firearm": 17, "county": "Bronx"}, {"judge": "Carrington, Nancy F.", "total": 2332, "fta": 174, "rearrest": 359, "firearm": 7, "county": "Kings"}, {"judge": "Crawford, Ashlee", "total": 2279, "fta": 114, "rearrest": 390, "firearm": 13, "county": "Bronx"}, {"judge": "Perlmutter, Adam D.", "total": 2270, "fta": 104, "rearrest": 389, "firearm": 13, "county": "Kings"}, {"judge": "Kitsis, Michael D.", "total": 2265, "fta": 126, "rearrest": 440, "firearm": 16, "county": "Kings"}, {"judge": "Stone, Audrey E.", "total": 2249, "fta": 187, "rearrest": 488, "firearm": 17, "county": "Bronx"}, {"judge": "Ortner, Craig J.", "total": 2247, "fta": 192, "rearrest": 440, "firearm": 13, "county": "Bronx"}, {"judge": "Wang, Frances Y.", "total": 2222, "fta": 99, "rearrest": 325, "firearm": 11, "county": "Bronx"}, {"judge": "Castorina Jr., Ronald", "total": 2215, "fta": 129, "rearrest": 318, "firearm": 11, "county": "Richmond"}, {"judge": "Lopez, Linda Poust", "total": 2199, "fta": 207, "rearrest": 464, "firearm": 21, "county": "Bronx"}, {"judge": "Weber, Michelle H.", "total": 2199, "fta": 159, "rearrest": 290, "firearm": 0, "county": "New York"}, {"judge": "An, Giyang", "total": 2166, "fta": 232, "rearrest": 484, "firearm": 15, "county": "Bronx"}, {"judge": "Maldonado, Lumarie", "total": 2159, "fta": 304, "rearrest": 497, "firearm": 12, "county": "New York"}, {"judge": "Flores, Jessica I.", "total": 2148, "fta": 248, "rearrest": 432, "firearm": 11, "county": "Bronx"}, {"judge": "Serita, Toko", "total": 2136, "fta": 75, "rearrest": 295, "firearm": 10, "county": "Queens"}, {"judge": "Michels, Shari Ruth", "total": 2104, "fta": 157, "rearrest": 435, "firearm": 23, "county": "Bronx"}, {"judge": "Berman, Tehilah H.", "total": 2086, "fta": 109, "rearrest": 263, "firearm": 2, "county": "Kings"}, {"judge": "Kirschner, David J.", "total": 2074, "fta": 51, "rearrest": 354, "firearm": 17, "county": "Queens"}, {"judge": "Espinal, Keshia J.", "total": 2058, "fta": 192, "rearrest": 384, "firearm": 17, "county": "New York"}, {"judge": "Lewis, Daniel M.", "total": 2041, "fta": 182, "rearrest": 329, "firearm": 9, "county": "Bronx"}, {"judge": "Petersen, Kim", "total": 2013, "fta": 124, "rearrest": 368, "firearm": 18, "county": "Kings"}, {"judge": "Mikhaleva, Anna", "total": 1989, "fta": 190, "rearrest": 376, "firearm": 13, "county": "Bronx"}, {"judge": "Office, Clerk's", "total": 1982, "fta": 74, "rearrest": 281, "firearm": 21, "county": "Bronx"}, {"judge": "Alonso, Marisol Martinez", "total": 1964, "fta": 283, "rearrest": 406, "firearm": 10, "county": "New York"}, {"judge": "Lally, Kacie A.", "total": 1959, "fta": 217, "rearrest": 305, "firearm": 5, "county": "New York"}, {"judge": "Warin, Elizabeth N.", "total": 1955, "fta": 120, "rearrest": 355, "firearm": 16, "county": "Kings"}, {"judge": "Thompson, Ann D.", "total": 1855, "fta": 231, "rearrest": 354, "firearm": 14, "county": "New York"}, {"judge": "Nasser-Cuellar, Sharifa M.", "total": 1849, "fta": 103, "rearrest": 179, "firearm": 1, "county": "Queens"}, {"judge": "Swern, Anne J.", "total": 1837, "fta": 245, "rearrest": 387, "firearm": 9, "county": "New York"}, {"judge": "Litman, Sara", "total": 1804, "fta": 195, "rearrest": 394, "firearm": 8, "county": "Bronx"}, {"judge": "Cimino, Toni M.", "total": 1772, "fta": 88, "rearrest": 311, "firearm": 13, "county": "Queens"}, {"judge": "Abriano, Gerianne", "total": 1740, "fta": 134, "rearrest": 267, "firearm": 7, "county": "Richmond"}, {"judge": "Helbock, Robert J.", "total": 1726, "fta": 78, "rearrest": 339, "firearm": 11, "county": "Richmond"}, {"judge": "Lanzetta, Claudia", "total": 1722, "fta": 55, "rearrest": 337, "firearm": 16, "county": "Kings"}, {"judge": "Coleman, Ilona B.", "total": 1711, "fta": 190, "rearrest": 291, "firearm": 2, "county": "New York"}, {"judge": "Schiff, Alan J.", "total": 1677, "fta": 60, "rearrest": 367, "firearm": 21, "county": "Kings"}, {"judge": "Sciarrino Jr., Matthew A.", "total": 1677, "fta": 198, "rearrest": 520, "firearm": 45, "county": "Kings"}, {"judge": "Patel, Hemalee J.", "total": 1655, "fta": 103, "rearrest": 317, "firearm": 7, "county": "Kings"}, {"judge": "Peterson, Laurie", "total": 1639, "fta": 213, "rearrest": 377, "firearm": 8, "county": "New York"}, {"judge": "Clynes, James G.", "total": 1624, "fta": 192, "rearrest": 315, "firearm": 5, "county": "New York"}, {"judge": "Aragona, Maria", "total": 1547, "fta": 73, "rearrest": 246, "firearm": 10, "county": "Kings"}, {"judge": "Hernandez, Glenda M.", "total": 1544, "fta": 93, "rearrest": 134, "firearm": 0, "county": "Queens"}, {"judge": "Rosenblueth, Jeffrey", "total": 1523, "fta": 126, "rearrest": 308, "firearm": 13, "county": "Bronx"}, {"judge": "McCormack, Joseph A.", "total": 1518, "fta": 104, "rearrest": 309, "firearm": 17, "county": "Bronx"}, {"judge": "Sorrentino, Joseph M.", "total": 1510, "fta": 152, "rearrest": 311, "firearm": 7, "county": "Bronx"}, {"judge": "David, Samuel L.", "total": 1508, "fta": 158, "rearrest": 293, "firearm": 9, "county": "Bronx"}, {"judge": "McGrath Jr., Kevin B.", "total": 1484, "fta": 172, "rearrest": 283, "firearm": 4, "county": "New York"}, {"judge": "Morales, Connie", "total": 1471, "fta": 126, "rearrest": 332, "firearm": 15, "county": "Bronx"}, {"judge": "Leo, Donald", "total": 1462, "fta": 113, "rearrest": 303, "firearm": 34, "county": "Kings"}, {"judge": "Shamahs, Elizabeth Y.", "total": 1425, "fta": 112, "rearrest": 157, "firearm": 2, "county": "New York"}, {"judge": "Walker, Craig S.", "total": 1421, "fta": 44, "rearrest": 131, "firearm": 29, "county": "Kings"}, {"judge": "Watters, Joanne", "total": 1373, "fta": 67, "rearrest": 205, "firearm": 5, "county": "Queens"}, {"judge": "DePeyster, Claudia Daniels", "total": 1337, "fta": 75, "rearrest": 295, "firearm": 25, "county": "Kings"}, {"judge": "Moyne, Nicholas W.", "total": 1320, "fta": 120, "rearrest": 240, "firearm": 6, "county": "New York"}, {"judge": "Chu, Phyllis", "total": 1312, "fta": 127, "rearrest": 270, "firearm": 11, "county": "New York"}, {"judge": "Gopee, Karen", "total": 1295, "fta": 43, "rearrest": 214, "firearm": 11, "county": "Queens"}, {"judge": "Robinson, Janice A.", "total": 1272, "fta": 78, "rearrest": 185, "firearm": 8, "county": "Kings"}, {"judge": "DiBiase, Bruna L.", "total": 1237, "fta": 48, "rearrest": 113, "firearm": 5, "county": "Queens"}, {"judge": "Chun, Danny K.", "total": 1227, "fta": 104, "rearrest": 275, "firearm": 18, "county": "Kings"}, {"judge": "Johnson, Laura R.", "total": 1225, "fta": 94, "rearrest": 243, "firearm": 18, "county": "Kings"}, {"judge": "Johnson, Jeanine R.", "total": 1210, "fta": 96, "rearrest": 285, "firearm": 10, "county": "Bronx"}, {"judge": "Collins, Tara A.", "total": 1210, "fta": 69, "rearrest": 208, "firearm": 11, "county": "Bronx"}, {"judge": "Stein, Saul", "total": 1167, "fta": 94, "rearrest": 134, "firearm": 8, "county": "New York"}, {"judge": "Darkeh, Abena", "total": 1160, "fta": 70, "rearrest": 185, "firearm": 9, "county": "Kings"}, {"judge": "Gingold, Hilary", "total": 1158, "fta": 46, "rearrest": 263, "firearm": 15, "county": "Kings"}, {"judge": "Frishman, Michael A.", "total": 1148, "fta": 100, "rearrest": 250, "firearm": 10, "county": "New York"}, {"judge": "Zelmanovitz, Jacob", "total": 1140, "fta": 84, "rearrest": 161, "firearm": 1, "county": "Kings"}, {"judge": "Nock, Louis L.", "total": 1099, "fta": 108, "rearrest": 191, "firearm": 8, "county": "Bronx"}, {"judge": "Hanshaft, Josh", "total": 1089, "fta": 142, "rearrest": 228, "firearm": 6, "county": "New York"}, {"judge": "Antignani, Stephen M.", "total": 1087, "fta": 68, "rearrest": 92, "firearm": 2, "county": "New York"}, {"judge": "Cesare, Heidi C.", "total": 1078, "fta": 67, "rearrest": 222, "firearm": 16, "county": "Kings"}, {"judge": "Rodriguez, Raymond", "total": 983, "fta": 50, "rearrest": 196, "firearm": 9, "county": "Kings"}, {"judge": "Kasper, Joseph F.", "total": 944, "fta": 53, "rearrest": 137, "firearm": 0, "county": "Queens"}, {"judge": "Yavinsky, Michael", "total": 943, "fta": 41, "rearrest": 137, "firearm": 8, "county": "Kings"}, {"judge": "Hudson, Sharen D.", "total": 942, "fta": 73, "rearrest": 167, "firearm": 2, "county": "Kings"}, {"judge": "Johnson, Jevet T.", "total": 942, "fta": 63, "rearrest": 138, "firearm": 4, "county": "Kings"}, {"judge": "Beller, Beth", "total": 903, "fta": 60, "rearrest": 167, "firearm": 7, "county": "Bronx"}, {"judge": "Tisne, Philip V.", "total": 875, "fta": 39, "rearrest": 127, "firearm": 2, "county": "Kings"}, {"judge": "Riley, Alexis N.", "total": 858, "fta": 61, "rearrest": 132, "firearm": 3, "county": "Kings"}, {"judge": "Zoll, John F.", "total": 837, "fta": 52, "rearrest": 133, "firearm": 7, "county": "Queens"}, {"judge": "Badamo, Angela J.", "total": 811, "fta": 91, "rearrest": 156, "firearm": 2, "county": "New York"}, {"judge": "Abadi, Gina Levy", "total": 775, "fta": 23, "rearrest": 153, "firearm": 15, "county": "Kings"}, {"judge": "Hecht, John", "total": 750, "fta": 82, "rearrest": 173, "firearm": 13, "county": "Kings"}, {"judge": "Howard-Algarin, John A.", "total": 749, "fta": 79, "rearrest": 181, "firearm": 3, "county": "New York"}, {"judge": "Cyrulnik, Miriam", "total": 738, "fta": 53, "rearrest": 107, "firearm": 5, "county": "Kings"}, {"judge": "Clott, Abraham L.", "total": 731, "fta": 113, "rearrest": 148, "firearm": 3, "county": "New York"}, {"judge": "Tully, Jane C.", "total": 728, "fta": 54, "rearrest": 117, "firearm": 8, "county": "Kings"}, {"judge": "Statsinger, Steven M.", "total": 716, "fta": 79, "rearrest": 182, "firearm": 5, "county": "New York"}, {"judge": "Morris, Gia L.", "total": 713, "fta": 25, "rearrest": 83, "firearm": 2, "county": "Queens"}, {"judge": "Bahr, III, Harold E.", "total": 702, "fta": 72, "rearrest": 144, "firearm": 5, "county": "Bronx"}, {"judge": "Goodwin, David L.", "total": 688, "fta": 71, "rearrest": 117, "firearm": 1, "county": "Bronx"}, {"judge": "Mitchell, Guy H.", "total": 681, "fta": 72, "rearrest": 122, "firearm": 1, "county": "Bronx"}, {"judge": "Dougherty, Marguerite S.", "total": 670, "fta": 32, "rearrest": 139, "firearm": 9, "county": "Kings"}, {"judge": "Abreu, Juan D.", "total": 666, "fta": 64, "rearrest": 113, "firearm": 0, "county": "Bronx"}, {"judge": "Davidson, Charlotte E.", "total": 659, "fta": 82, "rearrest": 149, "firearm": 5, "county": "New York"}, {"judge": "Lieb, Judith S.", "total": 648, "fta": 62, "rearrest": 117, "firearm": 6, "county": "Bronx"}, {"judge": "Rivera, Brenda", "total": 628, "fta": 58, "rearrest": 128, "firearm": 6, "county": "Bronx"}, {"judge": "Zaro, Stephanie L.", "total": 627, "fta": 36, "rearrest": 85, "firearm": 4, "county": "Queens"}, {"judge": "Arriaga, Frederick C.", "total": 626, "fta": 77, "rearrest": 134, "firearm": 6, "county": "Kings"}, {"judge": "Wolf, Ralph L.", "total": 592, "fta": 57, "rearrest": 91, "firearm": 4, "county": "Bronx"}, {"judge": "Ally, Shahabuddeen Abid", "total": 590, "fta": 48, "rearrest": 170, "firearm": 15, "county": "Bronx"}, {"judge": "Freier, Rachel E.", "total": 580, "fta": 25, "rearrest": 77, "firearm": 0, "county": "Queens"}, {"judge": "Drysdale, Althea E. M.", "total": 576, "fta": 43, "rearrest": 87, "firearm": 4, "county": "Bronx"}, {"judge": "Gubbay, Joseph E.", "total": 570, "fta": 74, "rearrest": 117, "firearm": 7, "county": "Kings"}, {"judge": "Marcus, Ilana J.", "total": 554, "fta": 31, "rearrest": 119, "firearm": 1, "county": "New York"}, {"judge": "Weston, Cori H.", "total": 549, "fta": 53, "rearrest": 102, "firearm": 8, "county": "New York"}, {"judge": "Marubashi, Masateru", "total": 530, "fta": 32, "rearrest": 89, "firearm": 0, "county": "Kings"}, {"judge": "Busching, Laurence E.", "total": 528, "fta": 48, "rearrest": 80, "firearm": 5, "county": "Bronx"}, {"judge": "Krompinger, Scott M.", "total": 505, "fta": 49, "rearrest": 90, "firearm": 2, "county": "Bronx"}, {"judge": "Hornstein, Steven J.", "total": 491, "fta": 37, "rearrest": 86, "firearm": 2, "county": "Bronx"}, {"judge": "Katz, Michael L.", "total": 477, "fta": 35, "rearrest": 75, "firearm": 2, "county": "Bronx"}, {"judge": "Scherzer, Ann", "total": 464, "fta": 51, "rearrest": 100, "firearm": 4, "county": "New York"}, {"judge": "Paek, Kathryn S.", "total": 463, "fta": 48, "rearrest": 88, "firearm": 2, "county": "New York"}, {"judge": "Best, Miriam R.", "total": 456, "fta": 67, "rearrest": 78, "firearm": 2, "county": "New York"}, {"judge": "Unger, Sally E.", "total": 456, "fta": 20, "rearrest": 47, "firearm": 1, "county": "Queens"}, {"judge": "Koenderman, Elisa S.", "total": 455, "fta": 27, "rearrest": 71, "firearm": 5, "county": "Queens"}, {"judge": "Mennin, Felicia A.", "total": 452, "fta": 45, "rearrest": 85, "firearm": 3, "county": "New York"}, {"judge": "Farber, Curtis J.", "total": 452, "fta": 45, "rearrest": 95, "firearm": 1, "county": "Bronx"}, {"judge": "Moore, Deidra R.", "total": 445, "fta": 40, "rearrest": 73, "firearm": 5, "county": "Bronx"}, {"judge": "Fabrizio, Ralph A.", "total": 444, "fta": 29, "rearrest": 71, "firearm": 2, "county": "Bronx"}, {"judge": "Mandelbaum, Robert M.", "total": 433, "fta": 71, "rearrest": 106, "firearm": 2, "county": "New York"}, {"judge": "Boyle, Denis J.", "total": 417, "fta": 24, "rearrest": 66, "firearm": 3, "county": "Bronx"}, {"judge": "Frank, Lyle E.", "total": 401, "fta": 40, "rearrest": 68, "firearm": 2, "county": "Queens"}, {"judge": "McCormack, John J.", "total": 401, "fta": 42, "rearrest": 80, "firearm": 3, "county": "Bronx"}, {"judge": "DiDomenico, Catherine M.", "total": 392, "fta": 24, "rearrest": 66, "firearm": 1, "county": "Richmond"}, {"judge": "Alvarado, Efrain L.", "total": 391, "fta": 33, "rearrest": 103, "firearm": 12, "county": "Bronx"}, {"judge": "Roberts, Gayle P.", "total": 383, "fta": 18, "rearrest": 55, "firearm": 4, "county": "Bronx"}, {"judge": "Chesler, Ariel D.", "total": 380, "fta": 35, "rearrest": 66, "firearm": 2, "county": "Bronx"}, {"judge": "Ward, Laura A.", "total": 379, "fta": 60, "rearrest": 91, "firearm": 6, "county": "New York"}, {"judge": "Judge/JHO/Hearing Examiner, Visiting", "total": 379, "fta": 17, "rearrest": 33, "firearm": 1, "county": "Bronx"}, {"judge": "Goetz, Paul A.", "total": 374, "fta": 34, "rearrest": 73, "firearm": 5, "county": "Bronx"}, {"judge": "Kiesel, Diane", "total": 373, "fta": 56, "rearrest": 109, "firearm": 4, "county": "New York"}, {"judge": "Calabrese, Alexander", "total": 371, "fta": 33, "rearrest": 81, "firearm": 1, "county": "Kings"}, {"judge": "McAllister, Lorna J.", "total": 368, "fta": 14, "rearrest": 52, "firearm": 4, "county": "Queens"}, {"judge": "D'Emic, Matthew J.", "total": 349, "fta": 52, "rearrest": 110, "firearm": 10, "county": "Kings"}, {"judge": "Adams, Suzanne J.", "total": 346, "fta": 42, "rearrest": 69, "firearm": 2, "county": "Queens"}, {"judge": "Waterman-Marshall, Kathleen", "total": 326, "fta": 35, "rearrest": 63, "firearm": 2, "county": "Bronx"}, {"judge": "Sweeting, J. Machelle", "total": 316, "fta": 37, "rearrest": 69, "firearm": 2, "county": "Bronx"}, {"judge": "Latella, John B.", "total": 314, "fta": 11, "rearrest": 59, "firearm": 3, "county": "Queens"}, {"judge": "Quinones, Joanne D.", "total": 312, "fta": 26, "rearrest": 54, "firearm": 2, "county": "Kings"}, {"judge": "Jackson, Melissa C.", "total": 311, "fta": 43, "rearrest": 66, "firearm": 2, "county": "New York"}, {"judge": "Hamanjian, Alison M.", "total": 301, "fta": 2, "rearrest": 8, "firearm": 2, "county": "Richmond"}, {"judge": "Sheares, Robin K.", "total": 301, "fta": 10, "rearrest": 64, "firearm": 7, "county": "Kings"}, {"judge": "Ramirez, Leticia M.", "total": 301, "fta": 24, "rearrest": 50, "firearm": 2, "county": "Bronx"}, {"judge": "Riviezzo, Dineen", "total": 299, "fta": 37, "rearrest": 105, "firearm": 22, "county": "Kings"}, {"judge": "Nervo, Frank P.", "total": 298, "fta": 63, "rearrest": 84, "firearm": 5, "county": "New York"}, {"judge": "Headley, Lisa S.", "total": 285, "fta": 36, "rearrest": 56, "firearm": 2, "county": "New York"}, {"judge": "Dominguez, Denise M", "total": 282, "fta": 49, "rearrest": 71, "firearm": 1, "county": "New York"}, {"judge": "Dawson, Tandra L.", "total": 281, "fta": 23, "rearrest": 40, "firearm": 3, "county": "New York"}, {"judge": "Kim, Judy H.", "total": 271, "fta": 33, "rearrest": 52, "firearm": 2, "county": "New York"}, {"judge": "Lebovits, Gerald", "total": 268, "fta": 15, "rearrest": 44, "firearm": 0, "county": "Bronx"}, {"judge": "Douglas, Dena E.", "total": 267, "fta": 18, "rearrest": 78, "firearm": 5, "county": "Kings"}, {"judge": "Tsai, Richard A.", "total": 266, "fta": 27, "rearrest": 52, "firearm": 0, "county": "New York"}, {"judge": "Ross, Neil E.", "total": 264, "fta": 27, "rearrest": 46, "firearm": 1, "county": "New York"}, {"judge": "Gerald, Lenora", "total": 264, "fta": 9, "rearrest": 45, "firearm": 0, "county": "Queens"}, {"judge": "Li, Changyong", "total": 260, "fta": 13, "rearrest": 25, "firearm": 2, "county": "Kings"}, {"judge": "Schlesinger, Lana", "total": 253, "fta": 16, "rearrest": 41, "firearm": 1, "county": "Queens"}, {"judge": "Perry, Phaedra F.", "total": 252, "fta": 29, "rearrest": 52, "firearm": 0, "county": "Bronx"}, {"judge": "Harrington, William M.", "total": 250, "fta": 4, "rearrest": 39, "firearm": 2, "county": "Queens"}, {"judge": "Montelione, Richard J.", "total": 244, "fta": 11, "rearrest": 54, "firearm": 3, "county": "Kings"}, {"judge": "Lopez, Gene R.", "total": 229, "fta": 14, "rearrest": 40, "firearm": 5, "county": "Queens"}, {"judge": "Baily-Schiffman, Loren", "total": 220, "fta": 12, "rearrest": 50, "firearm": 2, "county": "Kings"}, {"judge": "Barry, Rupert V.", "total": 211, "fta": 15, "rearrest": 34, "firearm": 1, "county": "Kings"}, {"judge": "Villegas, George R.", "total": 202, "fta": 29, "rearrest": 61, "firearm": 8, "county": "Bronx"}, {"judge": "Farber, Thomas A.", "total": 199, "fta": 35, "rearrest": 40, "firearm": 1, "county": "New York"}, {"judge": "Biben, Ellen N.", "total": 198, "fta": 18, "rearrest": 30, "firearm": 1, "county": "New York"}, {"judge": "Hoffman, Douglas E.", "total": 194, "fta": 33, "rearrest": 48, "firearm": 2, "county": "New York"}, {"judge": "Morgenstern, Esther M.", "total": 193, "fta": 13, "rearrest": 42, "firearm": 0, "county": "Kings"}, {"judge": "Sokoloff, Lisa A.", "total": 192, "fta": 20, "rearrest": 36, "firearm": 2, "county": "Bronx"}, {"judge": "Stroth, Leslie A.", "total": 192, "fta": 38, "rearrest": 50, "firearm": 1, "county": "Bronx"}, {"judge": "Ramseur, Dakota D.", "total": 190, "fta": 17, "rearrest": 28, "firearm": 0, "county": "Bronx"}, {"judge": "Tomlinson, Rhonda Z.", "total": 185, "fta": 9, "rearrest": 46, "firearm": 4, "county": "Kings"}, {"judge": "Frey, David", "total": 183, "fta": 16, "rearrest": 42, "firearm": 2, "county": "Richmond"}, {"judge": "Grey, Lisa", "total": 179, "fta": 11, "rearrest": 28, "firearm": 4, "county": "Richmond"}, {"judge": "Morales-Minerva, Emily", "total": 176, "fta": 23, "rearrest": 35, "firearm": 0, "county": "New York"}, {"judge": "Grasso, George A.", "total": 175, "fta": 2, "rearrest": 19, "firearm": 0, "county": "Bronx"}, {"judge": "Reynolds, Orville", "total": 175, "fta": 2, "rearrest": 15, "firearm": 1, "county": "Kings"}, {"judge": "Mattei, Mario F.", "total": 174, "fta": 25, "rearrest": 42, "firearm": 6, "county": "Richmond"}, {"judge": "Alpert, Paul L.", "total": 173, "fta": 22, "rearrest": 45, "firearm": 2, "county": "Bronx"}, {"judge": "Hong, Gilbert C.", "total": 166, "fta": 6, "rearrest": 22, "firearm": 1, "county": "Queens"}, {"judge": "Kingo, Hasa A.", "total": 161, "fta": 23, "rearrest": 32, "firearm": 0, "county": "New York"}, {"judge": "Yearwood, Alvin M.", "total": 160, "fta": 14, "rearrest": 39, "firearm": 2, "county": "Bronx"}, {"judge": "Mundy, Marina Cora", "total": 149, "fta": 26, "rearrest": 31, "firearm": 1, "county": "Richmond"}, {"judge": "Powell, Verena C.", "total": 147, "fta": 16, "rearrest": 18, "firearm": 0, "county": "Bronx"}, {"judge": "Johnson, Michelle A.", "total": 145, "fta": 2, "rearrest": 20, "firearm": 0, "county": "Queens"}, {"judge": "Rodney, Michele S.", "total": 144, "fta": 16, "rearrest": 31, "firearm": 4, "county": "New York"}, {"judge": "Melendez, Suzanne J.", "total": 139, "fta": 1, "rearrest": 20, "firearm": 1, "county": "Queens"}, {"judge": "Tingling, Aija", "total": 139, "fta": 14, "rearrest": 20, "firearm": 1, "county": "Queens"}, {"judge": "Kron, Barry", "total": 137, "fta": 5, "rearrest": 32, "firearm": 3, "county": "Queens"}, {"judge": "Bourne-Clarke, Sharon A.", "total": 137, "fta": 7, "rearrest": 13, "firearm": 0, "county": "Kings"}, {"judge": "Test, Judge", "total": 136, "fta": 1, "rearrest": 0, "firearm": 0, "county": "Bronx"}, {"judge": "Garson, Robin S.", "total": 134, "fta": 8, "rearrest": 25, "firearm": 2, "county": "Kings"}, {"judge": "Judge, TBD", "total": 134, "fta": 20, "rearrest": 24, "firearm": 3, "county": "Bronx"}, {"judge": "Alomar, Karina E.", "total": 132, "fta": 8, "rearrest": 34, "firearm": 2, "county": "Queens"}, {"judge": "Konviser, Jill", "total": 131, "fta": 8, "rearrest": 19, "firearm": 2, "county": "Kings"}, {"judge": "Edwards, Cenceria P.", "total": 125, "fta": 18, "rearrest": 27, "firearm": 0, "county": "Kings"}, {"judge": "Hecht, Burton G.", "total": 118, "fta": 11, "rearrest": 36, "firearm": 0, "county": "Kings"}, {"judge": "Shillingford, Ruth", "total": 115, "fta": 5, "rearrest": 12, "firearm": 3, "county": "Kings"}, {"judge": "Hirsch, Marcia P.", "total": 110, "fta": 16, "rearrest": 20, "firearm": 0, "county": "Queens"}, {"judge": "Ciccotto, Theresa M.", "total": 107, "fta": 6, "rearrest": 17, "firearm": 1, "county": "Kings"}, {"judge": "Isales, Cynthia", "total": 102, "fta": 7, "rearrest": 15, "firearm": 0, "county": "Bronx"}, {"judge": "Carro, Gregory", "total": 100, "fta": 23, "rearrest": 27, "firearm": 0, "county": "New York"}, {"judge": "Burke, James M.", "total": 99, "fta": 15, "rearrest": 21, "firearm": 1, "county": "New York"}, {"judge": "Jaffe, Barbara", "total": 98, "fta": 10, "rearrest": 21, "firearm": 1, "county": "New York"}, {"judge": "Garnett, William E.", "total": 96, "fta": 5, "rearrest": 17, "firearm": 0, "county": "Richmond"}, {"judge": "Zarabi, Shirin", "total": 92, "fta": 11, "rearrest": 14, "firearm": 0, "county": "New York"}, {"judge": "Rosenthal, Louis R", "total": 88, "fta": 16, "rearrest": 25, "firearm": 1, "county": "New York"}, {"judge": "Gouldborne, Patsy", "total": 86, "fta": 3, "rearrest": 14, "firearm": 3, "county": "Bronx"}, {"judge": "Wiley, Maxwell T.", "total": 82, "fta": 19, "rearrest": 22, "firearm": 0, "county": "New York"}, {"judge": "Rakower, Eileen A.", "total": 78, "fta": 12, "rearrest": 28, "firearm": 1, "county": "New York"}, {"judge": "Newbauer, April A.", "total": 76, "fta": 16, "rearrest": 27, "firearm": 3, "county": "New York"}, {"judge": "Jeong, Alexander B.", "total": 67, "fta": 8, "rearrest": 12, "firearm": 0, "county": "Richmond"}, {"judge": "Wilson, Daniel C.", "total": 67, "fta": 5, "rearrest": 11, "firearm": 0, "county": "Kings"}, {"judge": "Edwards, Erika M.", "total": 64, "fta": 14, "rearrest": 12, "firearm": 1, "county": "New York"}, {"judge": "Kennedy, Odessa", "total": 63, "fta": 4, "rearrest": 5, "firearm": 0, "county": "Queens"}, {"judge": "Crane, Melissa A.", "total": 62, "fta": 6, "rearrest": 24, "firearm": 1, "county": "New York"}, {"judge": "Greenberg, Ethan", "total": 57, "fta": 14, "rearrest": 20, "firearm": 1, "county": "Bronx"}, {"judge": "Modica, Deborah S.", "total": 56, "fta": 1, "rearrest": 11, "firearm": 1, "county": "Queens"}, {"judge": "Wade, Carolyn E.", "total": 54, "fta": 2, "rearrest": 9, "firearm": 0, "county": "Kings"}, {"judge": "Gross, Michael A.", "total": 54, "fta": 8, "rearrest": 15, "firearm": 1, "county": "Bronx"}, {"judge": "Miret, Gary Francis", "total": 53, "fta": 0, "rearrest": 1, "firearm": 0, "county": "Queens"}, {"judge": "Gomez, Fidel E.", "total": 53, "fta": 12, "rearrest": 17, "firearm": 0, "county": "Bronx"}, {"judge": "Amaker, Tamiko A.", "total": 51, "fta": 2, "rearrest": 7, "firearm": 0, "county": "Kings"}, {"judge": "Lewis, Daniel", "total": 48, "fta": 6, "rearrest": 10, "firearm": 1, "county": "Queens"}, {"judge": "Cohanim Lancman, Mojgan", "total": 48, "fta": 0, "rearrest": 3, "firearm": 0, "county": "Queens"}, {"judge": "Edwards, Ellen E.", "total": 47, "fta": 2, "rearrest": 8, "firearm": 0, "county": "Kings"}, {"judge": "Troia, Charles M.", "total": 47, "fta": 4, "rearrest": 17, "firearm": 0, "county": "Richmond"}, {"judge": "Pickholz, Ruth", "total": 47, "fta": 4, "rearrest": 11, "firearm": 0, "county": "New York"}, {"judge": "Kraus, Sabrina", "total": 46, "fta": 8, "rearrest": 11, "firearm": 0, "county": "New York"}, {"judge": "Colon, Lizette", "total": 45, "fta": 0, "rearrest": 9, "firearm": 0, "county": "Kings"}, {"judge": "Clynes Jr., James J", "total": 45, "fta": 1, "rearrest": 16, "firearm": 0, "county": "Queens"}, {"judge": "Blum, Matthew P.", "total": 45, "fta": 1, "rearrest": 10, "firearm": 0, "county": "Kings"}, {"judge": "Holder, Kenneth C.", "total": 44, "fta": 4, "rearrest": 4, "firearm": 2, "county": "Queens"}, {"judge": "Semaj, Naita A.", "total": 42, "fta": 1, "rearrest": 3, "firearm": 0, "county": "Bronx"}, {"judge": "Capitti, Linda M.", "total": 41, "fta": 4, "rearrest": 5, "firearm": 0, "county": "New York"}, {"judge": "Kelley, John J.", "total": 40, "fta": 9, "rearrest": 16, "firearm": 0, "county": "New York"}, {"judge": "Lantry, Brendan T.", "total": 40, "fta": 2, "rearrest": 1, "firearm": 0, "county": "New York"}, {"judge": "Chan, Margaret A.", "total": 39, "fta": 3, "rearrest": 10, "firearm": 0, "county": "Bronx"}, {"judge": "Dollard, Mary Kim", "total": 39, "fta": 2, "rearrest": 3, "firearm": 0, "county": "Richmond"}, {"judge": "Brown, Keith E.", "total": 39, "fta": 1, "rearrest": 0, "firearm": 0, "county": "Richmond"}, {"judge": "James, Ta-Tanisha D.", "total": 38, "fta": 2, "rearrest": 7, "firearm": 0, "county": "Bronx"}, {"judge": "Feinman, Carol Ruth", "total": 37, "fta": 9, "rearrest": 15, "firearm": 0, "county": "New York"}, {"judge": "DeJesus, Melissa Catalan", "total": 37, "fta": 3, "rearrest": 1, "firearm": 0, "county": "Kings"}, {"judge": "Cooper, Sarah P.", "total": 37, "fta": 1, "rearrest": 6, "firearm": 0, "county": "Bronx"}, {"judge": "Weiner, Alfred", "total": 35, "fta": 1, "rearrest": 2, "firearm": 0, "county": "Kings"}, {"judge": "Vallone Jr., Peter", "total": 34, "fta": 5, "rearrest": 4, "firearm": 1, "county": "Queens"}, {"judge": "Wilson, John H.", "total": 34, "fta": 0, "rearrest": 15, "firearm": 0, "county": "Kings"}, {"judge": "Neary, Robert A.", "total": 32, "fta": 3, "rearrest": 11, "firearm": 0, "county": "Bronx"}, {"judge": "Parker, Kim M.", "total": 30, "fta": 5, "rearrest": 13, "firearm": 1, "county": "Bronx"}, {"judge": "Laporte, Evelyn J.", "total": 28, "fta": 5, "rearrest": 6, "firearm": 0, "county": "Kings"}, {"judge": "Wilson, Kim Adair", "total": 28, "fta": 0, "rearrest": 3, "firearm": 0, "county": "Kings"}, {"judge": "Cohen, David B.", "total": 27, "fta": 1, "rearrest": 5, "firearm": 0, "county": "Bronx"}, {"judge": "Merchan, Juan M.", "total": 27, "fta": 5, "rearrest": 1, "firearm": 0, "county": "New York"}, {"judge": "Taylor, Elizabeth A.", "total": 25, "fta": 4, "rearrest": 3, "firearm": 0, "county": "Bronx"}, {"judge": "Gonzalez, Doris M.", "total": 23, "fta": 1, "rearrest": 2, "firearm": 0, "county": "Bronx"}, {"judge": "Dwyer Jr., M. Andrew", "total": 21, "fta": 5, "rearrest": 4, "firearm": 0, "county": "New York"}, {"judge": "Cohen, David N.", "total": 21, "fta": 0, "rearrest": 1, "firearm": 0, "county": "Queens"}, {"judge": "Roberts, George F.", "total": 21, "fta": 2, "rearrest": 6, "firearm": 0, "county": "Bronx"}, {"judge": "Lewis, David L.", "total": 21, "fta": 0, "rearrest": 1, "firearm": 0, "county": "Bronx"}, {"judge": "Rodriguez-Morick, Jeanette", "total": 19, "fta": 1, "rearrest": 5, "firearm": 0, "county": "Bronx"}, {"judge": "Lorenzo, Albert", "total": 19, "fta": 1, "rearrest": 4, "firearm": 1, "county": "Bronx"}, {"judge": "Adler, Lester B.", "total": 18, "fta": 1, "rearrest": 2, "firearm": 0, "county": "Bronx"}, {"judge": "Pandit-Durant, Ushir", "total": 18, "fta": 2, "rearrest": 3, "firearm": 1, "county": "Bronx"}, {"judge": "Weinberg, Richard M.", "total": 17, "fta": 1, "rearrest": 5, "firearm": 0, "county": "New York"}, {"judge": "DelGiudice, Vincent M.", "total": 17, "fta": 2, "rearrest": 9, "firearm": 0, "county": "Kings"}, {"judge": "Hudson, Henry", "total": 17, "fta": 0, "rearrest": 4, "firearm": 0, "county": "Kings"}, {"judge": "Barbato, Ben R.", "total": 16, "fta": 1, "rearrest": 2, "firearm": 0, "county": "Bronx"}, {"judge": "Margulis, Ira H.", "total": 16, "fta": 1, "rearrest": 2, "firearm": 0, "county": "Queens"}, {"judge": "Park, E. Grace", "total": 14, "fta": 3, "rearrest": 3, "firearm": 0, "county": "Bronx"}, {"judge": "Marcus, Martin", "total": 13, "fta": 0, "rearrest": 2, "firearm": 0, "county": "Bronx"}, {"judge": "Diamond, Marylin G.", "total": 13, "fta": 2, "rearrest": 2, "firearm": 0, "county": "New York"}, {"judge": "King, Edward H.", "total": 13, "fta": 1, "rearrest": 3, "firearm": 0, "county": "Kings"}, {"judge": "Knopf, Stephen A.", "total": 12, "fta": 2, "rearrest": 2, "firearm": 0, "county": "Queens"}, {"judge": "Wong, Douglas S.", "total": 12, "fta": 0, "rearrest": 1, "firearm": 0, "county": "Queens"}, {"judge": "Mangano Jr., Guy J.", "total": 11, "fta": 1, "rearrest": 3, "firearm": 0, "county": "Kings"}, {"judge": "Braun, Evelyn L.", "total": 11, "fta": 0, "rearrest": 1, "firearm": 1, "county": "Queens"}, {"judge": "Mullen, Cassandra M.", "total": 11, "fta": 1, "rearrest": 1, "firearm": 0, "county": "New York"}, {"judge": "Rodriguez III, Julio", "total": 10, "fta": 0, "rearrest": 3, "firearm": 0, "county": "Kings"}, {"judge": "James, Debra A.", "total": 10, "fta": 0, "rearrest": 2, "firearm": 0, "county": "New York"}, {"judge": "Michael, Marsha D.", "total": 10, "fta": 1, "rearrest": 2, "firearm": 0, "county": "Bronx"}, {"judge": "Quirk, Susan", "total": 10, "fta": 2, "rearrest": 1, "firearm": 0, "county": "Kings"}, {"judge": "Aloise, Michael B.", "total": 9, "fta": 1, "rearrest": 2, "firearm": 0, "county": "Queens"}, {"judge": "Krauss, Sarah L.", "total": 8, "fta": 3, "rearrest": 3, "firearm": 0, "county": "New York"}, {"judge": "Gold, Jay", "total": 7, "fta": 1, "rearrest": 0, "firearm": 0, "county": "Kings"}, {"judge": "Iacovetta, Nicholas", "total": 6, "fta": 3, "rearrest": 2, "firearm": 0, "county": "Bronx"}, {"judge": "McCarty Jr., James A.", "total": 6, "fta": 0, "rearrest": 1, "firearm": 0, "county": "Bronx"}, {"judge": "Scherer, Micki A.", "total": 6, "fta": 0, "rearrest": 1, "firearm": 0, "county": "New York"}, {"judge": "Carruthers, Richard D.", "total": 5, "fta": 1, "rearrest": 0, "firearm": 0, "county": "Kings"}, {"judge": "Clancy, Margaret L.", "total": 4, "fta": 1, "rearrest": 1, "firearm": 0, "county": "Bronx"}, {"judge": "Madden, Joan", "total": 4, "fta": 0, "rearrest": 2, "firearm": 0, "county": "New York"}, {"judge": "Miles, Donald A.", "total": 3, "fta": 0, "rearrest": 1, "firearm": 0, "county": "Bronx"}, {"judge": "Pitt, Bahaati E.", "total": 3, "fta": 0, "rearrest": 3, "firearm": 0, "county": "Bronx"}, {"judge": "Holden Jr., John F.", "total": 3, "fta": 1, "rearrest": 1, "firearm": 0, "county": "Kings"}, {"judge": "Barrett, Steven L.", "total": 2, "fta": 1, "rearrest": 1, "firearm": 0, "county": "Bronx"}, {"judge": "Edwards Jr., Dennis", "total": 2, "fta": 2, "rearrest": 0, "firearm": 0, "county": "Kings"}, {"judge": "Keating, Robert G. M.", "total": 2, "fta": 0, "rearrest": 1, "firearm": 0, "county": "Kings"}, {"judge": "Tisch, Alexander M.", "total": 2, "fta": 2, "rearrest": 0, "firearm": 0, "county": "Kings"}, {"judge": "Mangano, Guy J.", "total": 1, "fta": 1, "rearrest": 1, "firearm": 0, "county": "Kings"}, {"judge": "Moore, John S.", "total": 1, "fta": 1, "rearrest": 0, "firearm": 0, "county": "Bronx"}, {"judge": "Dowling, Deborah A.", "total": 1, "fta": 1, "rearrest": 1, "firearm": 0, "county": "Kings"}, {"judge": "Porzio, Ralph J.", "total": 1, "fta": 0, "rearrest": 1, "firearm": 0, "county": "Richmond"}, {"judge": "Socorro, Myrna", "total": 1, "fta": 0, "rearrest": 1, "firearm": 0, "county": "Bronx"}], "totals": {"total_judges": 376, "total_cases": 476203, "total_fta": 39003, "total_rearrest": 83149, "total_firearm": 2885}, "data_years": "2020-2025", "counties": "NYC (All 5 Boroughs)"}`);
+        
+        let currentSort = 'total';
+        let currentSearch = '';
+
+        function formatNumber(num) {
+            return num.toLocaleString();
+        }
+
+        function displayStats() {
+            document.getElementById('total-fta').textContent = formatNumber(courtData.totals.total_fta);
+            document.getElementById('total-rearrest').textContent = formatNumber(courtData.totals.total_rearrest);
+            document.getElementById('total-firearm').textContent = formatNumber(courtData.totals.total_firearm);
+            document.getElementById('total-cases').textContent = formatNumber(courtData.totals.total_cases);
+        }
+
+        function sortJudges(judges, sortBy) {
+            const sorted = [...judges];
+            
+            switch(sortBy) {
+                case 'total':
+                    return sorted.sort((a, b) => b.total - a.total);
+                case 'rearrest':
+                    return sorted.sort((a, b) => b.rearrest - a.rearrest);
+                case 'fta':
+                    return sorted.sort((a, b) => b.fta - a.fta);
+                case 'firearm':
+                    return sorted.sort((a, b) => b.firearm - a.firearm);
+                case 'name':
+                    return sorted.sort((a, b) => a.judge.localeCompare(b.judge));
+                default:
+                    return sorted;
+            }
+        }
+
+        function filterJudges(judges, searchTerm) {
+            if (!searchTerm) return judges;
+            const term = searchTerm.toLowerCase();
+            return judges.filter(j => j.judge.toLowerCase().includes(term));
+        }
+
+        function renderJudges() {
+            let filtered = filterJudges(courtData.judges, currentSearch);
+            let sorted = sortJudges(filtered, currentSort);
+            
+            const container = document.getElementById('judges-list');
+            
+            if (sorted.length === 0) {
+                container.innerHTML = '<div class="no-results">No judges found matching your search.</div>';
+                return;
+            }
+
+            container.innerHTML = sorted.map(judge => `
+                <div class="judge-card">
+                    <div class="judge-header">
+                        <div>
+                            <div class="judge-name">${judge.judge}</div>
+                            <div class="judge-county">${judge.county} County</div>
+                        </div>
+                        <div class="total-badge">${formatNumber(judge.total)} cases</div>
+                    </div>
+                    <div class="judge-stats">
+                        <div class="stat-item">
+                            <span class="stat-value fta">${formatNumber(judge.fta)}</span>
+                            <span class="stat-desc">Failed to Appear</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value rearrest">${formatNumber(judge.rearrest)}</span>
+                            <span class="stat-desc">Rearrested</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value firearm">${formatNumber(judge.firearm)}</span>
+                            <span class="stat-desc">Firearm Arrest</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Event listeners
+        document.getElementById('search').addEventListener('input', (e) => {
+            currentSearch = e.target.value;
+            renderJudges();
+        });
+
+        document.querySelectorAll('.sort-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                currentSort = e.target.dataset.sort;
+                renderJudges();
+            });
+        });
+
+        // Initialize
+        displayStats();
+        renderJudges();
+    </script>
+</body>
+</html>
